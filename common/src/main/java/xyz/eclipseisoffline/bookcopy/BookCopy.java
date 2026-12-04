@@ -18,7 +18,9 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.Reader;
+import java.io.BufferedReader;
 import java.io.Writer;
+import java.io.BufferedWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -103,7 +105,7 @@ public abstract class BookCopy {
             throw new SimpleCommandExceptionType(Component.literal("Must hold a book and quill")).create();
         }
 
-        SavedBook savedBook;
+        SavedBook savedBook = null;
         try {
             Dynamic<?> input;
             Path path = getBookSavePath().resolve(name);
@@ -114,6 +116,17 @@ public abstract class BookCopy {
             if (path.toString().endsWith(".json")) {
                 try (Reader reader = new FileReader(path.toFile())) {
                     input = new Dynamic<>(JsonOps.INSTANCE, JsonParser.parseReader(reader));
+                }
+            } if (path.toString().endsWith(".txt")) {
+                try (BufferedReader reader = new BufferedReader(new FileReader(path.toFile()))) {
+                    List<String> lines = new ArrayList<>();
+                    String line;
+                    while ((line = reader.readLine()) != null) {
+                        if (!line.isEmpty())
+                            lines.add(line);
+                    }
+                    input = null;
+                    savedBook = new SavedBook(Optional.empty(), Optional.empty(), lines);
                 }
             } else {
                 CompoundTag bookNBT = NbtIo.read(
@@ -126,8 +139,10 @@ public abstract class BookCopy {
                 input = new Dynamic<>(NbtOps.INSTANCE, bookNBT);
             }
 
-            savedBook = SavedBook.CODEC.decode(input).getOrThrow(s -> new SimpleCommandExceptionType(
-                    Component.literal("Failed reading saved book data! (" + s + ")")).create()).getFirst();
+            if (savedBook == null) {
+                savedBook = SavedBook.CODEC.decode(input).getOrThrow(s -> new SimpleCommandExceptionType(
+                        Component.literal("Failed reading saved book data! (" + s + ")")).create()).getFirst();
+            }
         } catch (IOException exception) {
             LOGGER.error("Failed reading book file!", exception);
             throw new SimpleCommandExceptionType(
@@ -219,6 +234,13 @@ public abstract class BookCopy {
 
                     Gson gson = new GsonBuilder().setPrettyPrinting().create();
                     gson.toJson(encoded.getOrThrow(s -> new SimpleCommandExceptionType(Component.literal("Failed to save book file to JSON file (" + s + ")")).create()), writer);
+                }
+            } else if (savePath.toString().endsWith(".txt")) {
+                try (BufferedWriter writer = new BufferedWriter(new FileWriter(savePath.toFile()))) {
+                    for (String page : saved.pages()) {
+                        writer.write(page);
+                        writer.newLine();
+                    }
                 }
             } else {
                 DataResult<Tag> encoded = SavedBook.CODEC.encodeStart(NbtOps.INSTANCE, saved);
