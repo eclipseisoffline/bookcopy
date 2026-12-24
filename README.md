@@ -30,7 +30,8 @@ For support and/or any questions you may have, feel free to join [my discord](ht
 
 | Minecraft Version  | Status       |
 |--------------------|--------------|
-| 26.3.x             | ✅ Current   |
+| 26.4.x             | ✅ Current    |
+| 26.3.x             | ✔️ Available |
 | 26.2.x             | ✔️ Available |
 | 26.1.x             | ✔️ Available |
 | 1.21.6+7+8+9+10+11 | ✔️ Available |
