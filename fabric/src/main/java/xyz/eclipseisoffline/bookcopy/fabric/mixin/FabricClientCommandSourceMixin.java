@@ -20,9 +20,4 @@ public interface FabricClientCommandSourceMixin extends ClientCommandSource {
     default LocalPlayer getLocalPlayer() {
         return getPlayer();
     }
-
-    @Override
-    default ClientLevel getClientLevel() {
-        return getLevel();
-    }
 }
