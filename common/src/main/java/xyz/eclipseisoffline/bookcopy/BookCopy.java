@@ -117,7 +117,7 @@ public abstract class BookCopy {
                 try (Reader reader = new FileReader(path.toFile())) {
                     input = new Dynamic<>(JsonOps.INSTANCE, JsonParser.parseReader(reader));
                 }
-            } if (path.toString().endsWith(".txt")) {
+            } else if (path.toString().endsWith(".txt")) {
                 try (BufferedReader reader = new BufferedReader(new FileReader(path.toFile()))) {
                     List<String> lines = new ArrayList<>();
                     String line;
